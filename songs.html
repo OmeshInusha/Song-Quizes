@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QN9NEEYFP9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QN9NEEYFP9');
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sindu Guess | The Art of Sinhala Music</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Noto+Serif+Sinhala:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --paper: #FBF9F4;
+            --ink: #1C1917;
+            --accent: #991B1B;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            background: linear-gradient(120deg, #fdfbf7, #fff1f2, #ecfdf5, #fff7ed);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .sinhala {
+            font-family: 'Noto Serif Sinhala', serif;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-40px);
+                opacity: 0;
+            }
+        }
+
+        .score-float {
+            animation: float-up 1s ease-out forwards;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .choice-btn {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .choice-btn.correct {
+            background: #f0fdf4 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+
+        .choice-btn.wrong {
+            background: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        .timer-bar {
+            transition: width 0.1s linear;
+        }
+
+        .hidden-screen {
+            display: none;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Smooth transitions for questions */
+        #question-screen {
+            transition: opacity 0.4s ease;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen relative">
+
+    <!-- Video Background -->
+    <div class="fixed inset-0 z-0 overflow-hidden">
+        <video autoplay muted loop playsinline class="absolute min-w-full min-h-full object-cover opacity-60">
+            <!-- Calm Nature/Abstract Background -->
+            <source src="/static/background.mp4" type="video/mp4">
+        </video>
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-white/70 backdrop-blur-[2px]"></div>
+    </div>
+
+    <!-- Hidden YouTube Player -->
+    <div id="player" class="fixed top-0 left-0 w-1 h-1 opacity-0 pointer-events-none"></div>
+
+    <div class="relative z-20 w-full min-h-screen flex flex-col items-center justify-start pt-16 pb-12 px-6">
+        <div class="w-full max-w-2xl">
+
+            <header class="flex flex-col items-center mb-12 text-center">
+                <h2 class="text-[10px] tracking-[0.4em] uppercase font-bold text-stone-400 mb-2">Sinhala Music Quiz</h2>
+                <h1 class="text-4xl md:text-5xl serif italic text-stone-800 cursor-pointer drop-shadow-sm"
+                    onclick="showMenu()">Sindu Guess.</h1>
+            </header>
+
+            <!-- MENU SCREEN -->
+            <main id="menu-screen"
+                class="glass-panel rounded-[2.5rem] p-8 md:p-12 w-full shadow-xl shadow-stone-200/50">
+                <h3 class="text-xl font-medium text-stone-700 mb-6 text-center">Select Mode</h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <!-- Mode 1: Classic -->
+                    <button onclick="startGame('classic')"
+                        class="mode-card group bg-white/50 hover:bg-white border border-white hover:border-rose-200 p-6 rounded-2xl text-left transition-all shadow-sm">
+                        <div class="text-2xl mb-2">🎵</div>
+                        <h4 class="font-bold text-stone-800 mb-1">Classic</h4>
+                        <p class="text-xs text-stone-500 leading-relaxed">Relaxed pace. Infinite questions. Build your
+                            streak.</p>
+                    </button>
+
+                    <!-- Mode 2: Time Attack -->
+                    <button onclick="startGame('time_attack')"
+                        class="mode-card group bg-white/50 hover:bg-white border border-white hover:border-rose-200 p-6 rounded-2xl text-left transition-all shadow-sm">
+                        <div class="text-2xl mb-2">⚡</div>
+                        <h4 class="font-bold text-stone-800 mb-1">Time Attack</h4>
+                        <p class="text-xs text-stone-500 leading-relaxed">60 seconds on the clock. Correct answers add
+                            time.</p>
+                    </button>
+
+                    <!-- Mode 3: Survival -->
+                    <button onclick="startGame('survival')"
+                        class="mode-card group bg-white/50 hover:bg-white border border-white hover:border-rose-200 p-6 rounded-2xl text-left transition-all shadow-sm">
+                        <div class="text-2xl mb-2">💀</div>
+                        <h4 class="font-bold text-stone-800 mb-1">Survival</h4>
+                        <p class="text-xs text-stone-500 leading-relaxed">One wrong answer and it's game over. How far
+                            can you go?</p>
+                    </button>
+                </div>
+
+                <!-- Search Entry Point -->
+                <div class="mb-8">
+                    <button onclick="showSearch()"
+                        class="w-full group bg-white/40 hover:bg-white border border-white hover:border-rose-200 p-4 rounded-2xl flex items-center justify-between transition-all shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 text-xl">
+                                🔍</div>
+                            <div class="text-left">
+                                <h4 class="font-bold text-stone-800">Search Lyrics</h4>
+                                <p class="text-[10px] text-stone-500 uppercase tracking-wider">Find any song & play</p>
+                            </div>
+                        </div>
+                        <span class="text-stone-300 group-hover:text-rose-400 text-2xl transition-colors">›</span>
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="showLeaderboard()"
+                        class="text-xs uppercase tracking-widest text-stone-400 hover:text-stone-700 font-bold border-b border-stone-200 pb-1">View
+                        Leaderboard</button>
+                </div>
+            </main>
+
+            <!-- SEARCH SCREEN -->
+            <main id="search-screen"
+                class="hidden-screen glass-panel rounded-[2.5rem] p-8 md:p-10 w-full shadow-xl shadow-stone-200/50 min-h-[600px] flex flex-col">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-xl font-serif italic text-stone-800">Search Library</h3>
+                    <button onclick="showMenu()"
+                        class="text-[10px] uppercase font-bold tracking-widest text-stone-400 hover:text-stone-600">Back</button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative mb-8">
+                    <input type="text" id="search-input" placeholder="Search artist, title, or lyrics..."
+                        onkeyup="if(event.key === 'Enter') performSearch()"
+                        class="w-full bg-white/70 border-2 border-stone-100 focus:border-rose-300 rounded-xl px-4 py-3 pl-12 text-stone-700 outline-none transition-all placeholder:text-stone-400">
+                    <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 w-5 h-5" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <button onclick="performSearch()"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 bg-stone-800 text-white p-2 rounded-lg hover:bg-rose-600 transition-colors">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Results List -->
+                <div id="search-results" class="flex-1 overflow-y-auto space-y-3 pr-2 scrollbar-hide">
+                    <div class="text-center text-stone-400 mt-12">
+                        <p class="text-sm">Type to search the collection.</p>
+                    </div>
+                </div>
+
+                <!-- Song Detail View (Overlay within search screen) -->
+                <div id="song-detail-view"
+                    class="absolute inset-0 bg-[#fdfbf7]/95 backdrop-blur-xl z-20 rounded-[2.5rem] p-8 flex flex-col hidden-screen overflow-hidden">
+                    <button onclick="closeSongDetail()"
+                        class="absolute top-8 right-8 text-stone-400 hover:text-rose-600 transition-colors">
+                        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+
+                    <div class="flex-1 overflow-y-auto scrollbar-hide flex flex-col items-center pt-8">
+                        <div id="detail-loading" class="hidden">Buffering...</div>
+
+                        <h2 id="detail-title" class="text-3xl font-serif italic text-stone-800 text-center mb-2"></h2>
+                        <p id="detail-artist" class="text-xs font-bold uppercase tracking-widest text-rose-600 mb-8">
+                        </p>
+
+                        <div id="detail-lyrics"
+                            class="sinhala text-lg text-center leading-relaxed text-stone-700 max-w-lg mb-12 whitespace-pre-wrap">
+                        </div>
+
+                        <div class="mt-auto mb-8 flex flex-col items-center gap-4">
+                            <a id="detail-yt-link" href="#" target="_blank"
+                                class="flex items-center gap-2 px-6 py-3 rounded-full bg-red-600 text-white hover:bg-red-700 transition-all font-medium text-xs uppercase tracking-wider shadow-lg shadow-red-200">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+                                </svg>
+                                Watch on YouTube
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- LEADERBOARD SCREEN -->
+            <main id="leaderboard-screen"
+                class="hidden-screen glass-panel rounded-[2.5rem] p-8 md:p-10 w-full shadow-xl shadow-stone-200/50">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-xl font-serif italic text-stone-800">Top 10 Leaders</h3>
+                    <button onclick="showMenu()"
+                        class="text-[10px] uppercase font-bold tracking-widest text-stone-400 hover:text-stone-600">Back</button>
+                </div>
+
+                <div class="flex gap-2 mb-6 justify-center">
+                    <button onclick="loadLeaderboard('classic')"
+                        class="lb-tab px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-800 text-white transition-all">Classic</button>
+                    <button onclick="loadLeaderboard('time_attack')"
+                        class="lb-tab px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-500 hover:bg-stone-200 transition-all">Time
+                        Attack</button>
+                    <button onclick="loadLeaderboard('survival')"
+                        class="lb-tab px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-500 hover:bg-stone-200 transition-all">Survival</button>
+                </div>
+
+                <div class="overflow-hidden rounded-xl border border-stone-100">
+                    <table class="w-full text-left text-sm">
+                        <tbody id="leaderboard-body" class="bg-white/40 divide-y divide-stone-100">
+                            <!-- Rows injected here -->
+                            <tr>
+                                <td class="p-4 text-center text-stone-400">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+
+
+            <!-- GAME SCREEN -->
+            <main id="game-screen"
+                class="hidden-screen glass-panel rounded-[2.5rem] md:rounded-[3.5rem] px-8 py-10 md:px-12 relative mb-8 w-full h-auto flex flex-col min-h-[550px] shadow-2xl shadow-stone-200/50">
+
+                <div class="flex justify-between items-center mb-6 border-b border-stone-200/50 pb-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="endGameSession()"
+                            class="group flex items-center justify-center w-8 h-8 rounded-full bg-white/50 hover:bg-rose-100 border border-stone-200 hover:border-rose-200 transition-all"
+                            title="End Game">
+                            <svg class="w-4 h-4 text-stone-500 group-hover:text-rose-600" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                        <div id="game-mode-label"
+                            class="text-[10px] tracking-[0.2em] uppercase font-bold text-stone-500">Classic Mode</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="text-right">
+                            <p class="text-[9px] uppercase tracking-widest text-stone-400">Score</p>
+                            <p class="text-lg serif text-stone-800 font-bold" id="display-score">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loading-indicator"
+                    class="absolute inset-0 flex items-center justify-center z-20 pointer-events-none opacity-0 transition-opacity">
+                    <div
+                        class="animate-pulse text-stone-300 tracking-widest uppercase text-xs bg-white/80 px-4 py-2 rounded-full backdrop-blur-sm">
+                        Buffering Song...</div>
+                </div>
+
+                <div id="question-content" class="transition-opacity duration-500">
+                    <div class="text-center mb-8">
+                        <span class="text-[10px] uppercase tracking-widest text-stone-400 mb-4 block">The Lyric</span>
+                        <blockquote id="lyric-text"
+                            class="sinhala text-2xl md:text-3xl text-stone-800 leading-[1.6] font-medium min-h-[120px] flex items-center justify-center drop-shadow-sm">
+
+                        </blockquote>
+                    </div>
+
+                    <div id="choices-container" class="space-y-3">
+                    </div>
+                </div>
+
+                <!-- Play Full Song Button (Hidden initially) -->
+                <div id="play-full-actions"
+                    class="w-full flex justify-center mt-6 transition-opacity opacity-0 pointer-events-none">
+                    <button onclick="playFullSong()"
+                        class="flex items-center gap-2 px-6 py-2 rounded-full bg-rose-600 text-white hover:bg-rose-700 transition-all font-medium text-xs uppercase tracking-wider shadow-lg shadow-rose-200">
+                        <span>▶</span> Play Full Song
+                    </button>
+                </div>
+
+                <div class="mt-auto pt-8">
+                    <div class="w-full">
+                        <div class="flex justify-between items-end mb-2">
+                            <p class="text-[9px] uppercase tracking-widest text-stone-400">Tempo</p>
+                            <p class="text-[9px] font-mono text-stone-400" id="timer-text"></p>
+                        </div>
+                        <div class="h-1.5 w-full bg-stone-200/50 rounded-full overflow-hidden">
+                            <div id="timer-line" class="timer-bar h-full bg-stone-800 w-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="absolute bottom-4 right-8">
+                    <button onclick="nextQuestion()"
+                        class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100/80 hover:bg-stone-200/80 transition-colors text-xs uppercase tracking-widest text-stone-500 backdrop-blur-sm">
+                        Skip <span class="text-lg leading-none">›</span>
+                    </button>
+                </div>
+            </main>
+
+            <!-- GAME OVER SCREEN -->
+            <main id="game-over-screen"
+                class="hidden-screen glass-panel rounded-[2.5rem] p-12 w-full text-center shadow-2xl">
+                <p class="text-[10px] uppercase tracking-[0.4em] font-bold text-stone-400 mb-4">Session Ended</p>
+                <h2 class="text-4xl serif italic text-stone-800 mb-2">Well Played.</h2>
+                <div class="text-6xl font-bold text-rose-600 mb-8 drop-shadow-sm" id="final-score">0</div>
+
+                <div class="grid grid-cols-2 gap-4 max-w-xs mx-auto mb-8">
+                    <div class="bg-white/50 p-4 rounded-xl">
+                        <p class="text-[9px] uppercase tracking-widest text-stone-400 mb-1">Streak</p>
+                        <p class="text-xl font-bold text-stone-700" id="final-streak">0</p>
+                    </div>
+                    <div class="bg-white/50 p-4 rounded-xl">
+                        <p class="text-[9px] uppercase tracking-widest text-stone-400 mb-1">Questions</p>
+                        <p class="text-xl font-bold text-stone-700" id="final-questions">0</p>
+                    </div>
+                </div>
+
+                <!-- Score Save Form -->
+                <div id="save-score-form" class="max-w-xs mx-auto mb-8 opacity-100 transition-opacity">
+                    <div class="flex gap-2">
+                        <input type="text" id="player-name" placeholder="Enter your name" maxlength="15"
+                            class="w-full bg-white/60 border border-stone-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-rose-400">
+                        <button onclick="submitScore()"
+                            class="bg-stone-800 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-stone-900">Save</button>
+                    </div>
+                </div>
+                <div id="score-saved-msg" class="hidden text-green-600 font-bold mb-8 text-sm">Score Saved!</div>
+
+                <div class="flex justify-center gap-4">
+                    <button onclick="showMenu()"
+                        class="px-6 py-3 rounded-full border border-stone-300 text-stone-600 text-xs font-bold uppercase tracking-widest hover:bg-stone-50 transition-colors">Menu</button>
+                    <button onclick="restartGame()"
+                        class="px-6 py-3 rounded-full bg-stone-800 text-white text-xs font-bold uppercase tracking-widest hover:bg-rose-900 transition-colors shadow-lg shadow-rose-900/20">Replay</button>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <script>
+        // --- YouTube API ---
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        let player;
+        let playerReady = false;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0',
+                width: '0',
+                playerVars: { 'playsinline': 1, 'controls': 0, 'disablekb': 1 },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onError': onPlayerError
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            playerReady = true;
+        }
+        function onPlayerError(event) { console.warn("Video Unavailable:", event.data); }
+
+        // --- Audio Utils ---
+        let fadeInterval;
+        function fadeInMusic(player, targetVol = 100, duration = 2000) {
+            if (!player || !player.setVolume) return;
+            clearInterval(fadeInterval);
+            player.setVolume(0);
+            player.playVideo(); // Ensure playing
+            if (player.isMuted()) player.unMute();
+
+            let vol = 0;
+            const step = targetVol / (duration / 50);
+            fadeInterval = setInterval(() => {
+                vol += step;
+                if ((step > 0 && vol >= targetVol) || (step < 0 && vol <= targetVol)) {
+                    vol = targetVol;
+                    clearInterval(fadeInterval);
+                }
+                player.setVolume(vol);
+            }, 50);
+        }
+
+        function fadeOutMusic(player, duration = 1000, stopAfter = true) {
+            if (!player || !player.getVolume) return;
+            clearInterval(fadeInterval);
+            let vol = player.getVolume();
+            const step = vol / (duration / 50);
+            fadeInterval = setInterval(() => {
+                vol -= step;
+                if (vol <= 0) {
+                    vol = 0;
+                    clearInterval(fadeInterval);
+                    if (stopAfter) player.stopVideo();
+                }
+                player.setVolume(vol);
+            }, 50);
+        }
+
+        // --- Game Logic ---
+        const QUESTION_BUFFER_SIZE = 5;
+        let questionBuffer = [];
+        let isFetching = false;
+        let isRoundFinished = false;
+        let autoNextTimeout;
+
+        let gameState = {
+            mode: 'classic',
+            score: 0,
+            streak: 0,
+            questionCount: 0,
+            timeLeft: 0,
+            isActive: false,
+            currentQuestion: null
+        };
+
+        let timerInterval;
+
+        // --- Question Managment ---
+        async function fillBuffer() {
+            if (isFetching || questionBuffer.length >= QUESTION_BUFFER_SIZE) return;
+            isFetching = true;
+            while (questionBuffer.length < QUESTION_BUFFER_SIZE) {
+                try {
+                    const res = await fetch('/api/question');
+                    if (res.ok) {
+                        const data = await res.json();
+                        questionBuffer.push(data);
+                    } else { await new Promise(r => setTimeout(r, 1000)); }
+                } catch (e) { await new Promise(r => setTimeout(r, 1000)); }
+            }
+            isFetching = false;
+        }
+
+        async function getNextQuestion() {
+            fillBuffer();
+            if (questionBuffer.length === 0) {
+                document.getElementById('loading-indicator').style.opacity = '1';
+                let tries = 0;
+                while (questionBuffer.length === 0 && tries < 100) {
+                    await new Promise(r => setTimeout(r, 100));
+                    tries++;
+                }
+                document.getElementById('loading-indicator').style.opacity = '0';
+            }
+            if (questionBuffer.length === 0) return null;
+            return questionBuffer.shift();
+        }
+
+        // --- Screen Management ---
+        function showScreen(screenId) {
+            ['menu-screen', 'game-screen', 'game-over-screen', 'leaderboard-screen', 'search-screen'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.style.display = 'block';
+                    setTimeout(() => el.style.opacity = '1', 50);
+                    el.style.pointerEvents = 'auto';
+                } else {
+                    el.style.opacity = '0';
+                    el.style.pointerEvents = 'none';
+                    setTimeout(() => el.style.display = 'none', 500);
+                }
+            });
+        }
+
+        function showSearch() {
+            stopGameLoop();
+            showScreen('search-screen');
+            setTimeout(() => document.getElementById('search-input').focus(), 100);
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            const resultsContainer = document.getElementById('search-results');
+
+            if (!query) return;
+
+            resultsContainer.innerHTML = '<div class="text-center text-stone-400 mt-12">Searching...</div>';
+
+            try {
+                const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const songs = await res.json();
+
+                if (songs.length === 0) {
+                    resultsContainer.innerHTML = '<div class="text-center text-stone-400 mt-12">No matching songs found.</div>';
+                    return;
+                }
+
+                resultsContainer.innerHTML = songs.map(song => `
+                    <button onclick='viewSong(${JSON.stringify(song).replace(/'/g, "&#39;")})' class="w-full text-left bg-white/40 hover:bg-white p-4 rounded-xl border border-white hover:border-rose-200 transition-all group">
+                        <h4 class="font-bold text-stone-800 text-sm group-hover:text-rose-700">${song.title}</h4>
+                        <p class="text-xs text-stone-500 uppercase tracking-wide">${song.artist}</p>
+                    </button>
+                `).join('');
+
+            } catch (e) {
+                console.error(e);
+                resultsContainer.innerHTML = '<div class="text-center text-red-400 mt-12">Error searching. Try again.</div>';
+            }
+        }
+
+        function viewSong(song) {
+            const detailView = document.getElementById('song-detail-view');
+
+            document.getElementById('detail-title').innerText = song.title;
+            document.getElementById('detail-artist').innerText = song.artist;
+            document.getElementById('detail-lyrics').innerHTML = song.lyric.replace(/\n/g, '<br>');
+
+            const ytBtn = document.getElementById('detail-yt-link');
+            if (song.link) {
+                ytBtn.href = song.link;
+                ytBtn.style.display = 'flex';
+            } else {
+                ytBtn.style.display = 'none';
+            }
+
+            detailView.style.display = 'flex';
+            setTimeout(() => detailView.style.opacity = '1', 50);
+            detailView.style.pointerEvents = 'auto';
+
+            // Play Background Music
+            if (player && player.loadVideoById && song.videoId) {
+                player.loadVideoById({ videoId: song.videoId, startSeconds: 0 });
+                fadeInMusic(player, 50); // Lower volume match backgorund
+            }
+        }
+
+        function closeSongDetail() {
+            const detailView = document.getElementById('song-detail-view');
+            detailView.style.opacity = '0';
+            detailView.style.pointerEvents = 'none';
+            setTimeout(() => detailView.style.display = 'none', 500);
+
+            fadeOutMusic(player, 500);
+        }
+
+        function showMenu() {
+            stopGameLoop();
+            showScreen('menu-screen');
+            fillBuffer();
+        }
+
+        function showGameOver() {
+            stopGameLoop();
+
+            document.getElementById('final-score').innerText = gameState.score.toLocaleString();
+            document.getElementById('final-streak').innerText = gameState.streak;
+            document.getElementById('final-questions').innerText = gameState.questionCount;
+
+            document.getElementById('save-score-form').style.display = 'block';
+            document.getElementById('score-saved-msg').style.display = 'none';
+            document.getElementById('player-name').value = '';
+
+            showScreen('game-over-screen');
+        }
+
+        // --- Leaderboard ---
+        function showLeaderboard() {
+            showScreen('leaderboard-screen');
+            loadLeaderboard('classic');
+        }
+
+        async function loadLeaderboard(mode) {
+            document.querySelectorAll('.lb-tab').forEach(btn => {
+                if (btn.innerText.toLowerCase().includes(mode.replace('_', ' '))) {
+                    btn.classList.remove('bg-stone-100', 'text-stone-500');
+                    btn.classList.add('bg-stone-800', 'text-white');
+                } else {
+                    btn.classList.add('bg-stone-100', 'text-stone-500');
+                    btn.classList.remove('bg-stone-800', 'text-white');
+                }
+            });
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-stone-400">Loading...</td></tr>';
+            try {
+                const res = await fetch(`/api/leaderboard?mode=${mode}`);
+                const data = await res.json();
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-stone-400">No scores yet. Be the first!</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.map((row, i) => `
+                    <tr class="hover:bg-rose-50/50 transition-colors">
+                        <td class="p-3 pl-6 font-bold text-stone-400 w-12">#${i + 1}</td>
+                        <td class="p-3 font-medium text-stone-700">${row.name}</td>
+                        <td class="p-3 pr-6 text-right font-serif font-bold text-rose-600">${row.score.toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-red-400">Failed to load</td></tr>';
+            }
+        }
+
+        async function submitScore() {
+            const name = document.getElementById('player-name').value.trim();
+            if (!name) return;
+            const btn = document.querySelector('#save-score-form button');
+            btn.innerText = '...';
+            btn.disabled = true;
+            try {
+                await fetch('/api/leaderboard', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name, score: gameState.score, mode: gameState.mode })
+                });
+                document.getElementById('save-score-form').style.display = 'none';
+                document.getElementById('score-saved-msg').style.display = 'block';
+            } catch (e) { alert('Failed to save score'); }
+            finally { btn.innerText = 'SAVE'; btn.disabled = false; }
+        }
+
+        // --- Game Loops ---
+
+        function startGame(mode) {
+            gameState = {
+                mode: mode,
+                score: 0,
+                streak: 0,
+                questionCount: 0,
+                timeLeft: mode === 'time_attack' ? 60 : 30,
+                isActive: true,
+                currentQuestion: null
+            };
+
+            document.getElementById('game-mode-label').innerText = mode.replace('_', ' ') + " mode";
+            updateScoreUI();
+            showScreen('game-screen');
+
+            nextQuestionRound();
+
+            if (mode === 'time_attack') {
+                clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    gameState.timeLeft -= 0.1;
+                    updateTimerUI(gameState.timeLeft, 60);
+                    if (gameState.timeLeft <= 0) {
+                        finishRound(false, true);
+                    }
+                }, 100);
+            }
+        }
+
+        function restartGame() {
+            startGame(gameState.mode);
+        }
+
+        function endGameSession() {
+            if (!gameState.isActive) return;
+            gameState.isActive = false;
+            clearInterval(timerInterval);
+            fadeOutMusic(player, 500);
+            showGameOver();
+        }
+
+        function stopGameLoop() {
+            gameState.isActive = false;
+            clearInterval(timerInterval);
+            fadeOutMusic(player, 500);
+        }
+
+        async function nextQuestionRound() {
+            if (!gameState.isActive) return;
+
+            clearTimeout(autoNextTimeout);
+            document.getElementById('play-full-actions').style.opacity = '0';
+            document.getElementById('play-full-actions').style.pointerEvents = 'none';
+
+            if (gameState.mode !== 'time_attack') clearInterval(timerInterval);
+            isRoundFinished = false;
+
+            if (player && player.stopVideo) player.setVolume(0);
+
+            document.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.style.pointerEvents = 'auto';
+                btn.classList.remove('correct', 'wrong');
+            });
+
+            const content = document.getElementById('question-content');
+            content.style.opacity = '0';
+
+            const q = await getNextQuestion();
+            if (!q) { setTimeout(nextQuestionRound, 500); return; }
+
+            gameState.currentQuestion = q;
+            gameState.questionCount++;
+
+            document.getElementById('lyric-text').innerHTML = q.lyric;
+            renderChoices(q.options);
+
+            setTimeout(() => { content.style.opacity = '1'; }, 100);
+
+            if (player && player.loadVideoById) {
+                const randomStart = Math.floor(Math.random() * 40) + 20;
+                player.loadVideoById({ videoId: q.videoId, startSeconds: randomStart });
+                fadeInMusic(player, 500);
+            }
+
+            if (gameState.mode !== 'time_attack') {
+                gameState.timeLeft = 30;
+                clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    gameState.timeLeft -= 0.1;
+                    updateTimerUI(gameState.timeLeft, 30);
+                    if (gameState.timeLeft <= 0) { finishRound(false); }
+                }, 100);
+            }
+        }
+
+        function renderChoices(options) {
+            const container = document.getElementById('choices-container');
+            container.innerHTML = options.map((opt, i) => `
+                <button onclick="handleAnswer(this, ${opt.correct})" class="choice-btn group w-full flex items-center p-4 md:p-5 rounded-2xl bg-white/50 border border-white hover:border-stone-200 hover:bg-white shadow-sm transition-all duration-200">
+                     <span class="w-6 h-6 flex items-center justify-center rounded-full bg-stone-100 text-[9px] font-bold mr-4 group-hover:bg-stone-800 group-hover:text-white transition-colors">0${i + 1}</span>
+                    <span class="text-stone-700 text-sm md:text-base font-medium text-left flex-1">${opt.text} <span class="block md:inline text-[10px] md:text-xs text-stone-400 font-normal md:ml-1 mt-0.5 md:mt-0">${opt.artist}</span></span>
+                    <svg class="ml-auto opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            `).join('');
+        }
+
+        function handleAnswer(el, isCorrect) {
+            if (isRoundFinished) return;
+            document.querySelectorAll('.choice-btn').forEach(btn => btn.style.pointerEvents = 'none');
+            finishRound(isCorrect, false, el);
+        }
+
+        function nextQuestion() {
+            if (isRoundFinished || !gameState.isActive) return;
+            finishRound(false);
+        }
+
+        function playFullSong() {
+            if (!gameState.currentQuestion || !gameState.currentQuestion.videoId) return;
+            clearTimeout(autoNextTimeout);
+            const url = `https://www.youtube.com/watch?v=${gameState.currentQuestion.videoId}`;
+            window.open(url, '_blank');
+        }
+
+        function finishRound(isCorrect, isTimeUp, element) {
+            if (!gameState.isActive || isRoundFinished) return;
+
+            isRoundFinished = true;
+            if (gameState.mode !== 'time_attack') clearInterval(timerInterval);
+
+            fadeOutMusic(player, 1000);
+
+            const playFullBtn = document.getElementById('play-full-actions');
+            playFullBtn.style.opacity = '1';
+            playFullBtn.style.pointerEvents = 'auto';
+
+            if (element) element.classList.add(isCorrect ? 'correct' : 'wrong');
+            if (!isCorrect && gameState.currentQuestion) {
+                document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+                    if (gameState.currentQuestion.options[i].correct) btn.classList.add('correct');
+                });
+            }
+
+            if (isCorrect) {
+                gameState.streak++;
+                const points = Math.round(150 * (1 + gameState.streak * 0.2));
+                gameState.score += points;
+                showFloatingScore(`+${points}`);
+                if (gameState.mode === 'time_attack') {
+                    gameState.timeLeft += 5;
+                    showFloatingScore(`+5s`);
+                }
+                updateScoreUI();
+                autoNextTimeout = setTimeout(() => nextQuestionRound(), 2500);
+            } else {
+                gameState.streak = 0;
+                if (gameState.mode === 'survival') { setTimeout(showGameOver, 1500); }
+                else if (gameState.mode === 'time_attack' && isTimeUp) { showGameOver(); }
+                else { autoNextTimeout = setTimeout(() => nextQuestionRound(), 3000); }
+            }
+        }
+
+        function updateScoreUI() { document.getElementById('display-score').innerText = gameState.score.toLocaleString(); }
+        function updateTimerUI(current, max) {
+            const pct = Math.max(0, (current / max) * 100);
+            document.getElementById('timer-line').style.width = pct + '%';
+        }
+        function showFloatingScore(text) {
+            const container = document.body;
+            const el = document.createElement('div');
+            el.className = 'absolute text-2xl serif italic text-rose-600 score-float z-50 pointer-events-none';
+            el.style.top = '50%';
+            el.style.left = '50%';
+            el.innerText = text;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        window.onload = () => { fillBuffer(); };
+    </script>
